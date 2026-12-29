@@ -1,0 +1,6 @@
+Model,Accuracy,Macro F1,Weighted F1,QWK
+ResNet50 Feature Extraction,0.7413,0.5913,0.745,0.8051
+ResNet50 Fine-Tuned,0.7796,0.6133,0.7739,0.8385
+DenseNet121 Feature Extraction,0.765,0.5879,0.7649,0.8181
+DenseNet121 Fine-Tuned,0.7632,0.6145,0.766,0.8304
+EfficientNetB0 Feature Extraction,0.7158,0.5671,0.7209,0.792
