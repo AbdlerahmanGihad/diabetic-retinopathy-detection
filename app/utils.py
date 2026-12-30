@@ -1,18 +1,16 @@
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 import cv2
 
 from PIL import Image, ImageOps
-from pathlib import Path
+from huggingface_hub import hf_hub_download
 
-
-ROOT_DIR = Path(__file__).resolve().parent.parent
-
-MODEL_PATH = ROOT_DIR / "models" / "resnet50_finetuned_best.keras"
 
 IMG_SIZE = 224
+
+MODEL_REPO_ID = "abdelrahmanjehad/diabetic-retinopathy-resnet50"
+MODEL_FILENAME = "resnet50_finetuned_best.keras"
 
 CLASS_NAMES = [
     "No Diabetic Retinopathy",
@@ -25,12 +23,12 @@ CLASS_NAMES = [
 
 @st.cache_resource
 def load_model():
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"Model file not found: {MODEL_PATH}"
-        )
+    model_path = hf_hub_download(
+        repo_id=MODEL_REPO_ID,
+        filename=MODEL_FILENAME
+    )
 
-    return tf.keras.models.load_model(MODEL_PATH)
+    return tf.keras.models.load_model(model_path)
 
 
 def prepare_image(image):
@@ -104,12 +102,7 @@ def load_gradcam_model():
 def generate_gradcam(image, grad_model, predicted_class):
     image_array = preprocess_image(image)
 
-    # Grad-CAM starts directly at the ResNet50 backbone input.
-    # Therefore, apply the same ResNet50 preprocessing expected
-    # at that point in the original model.
-    processed_image = tf.keras.applications.resnet50.preprocess_input(
-        tf.convert_to_tensor(image_array)
-    )
+    processed_image = tf.convert_to_tensor(image_array)
 
     with tf.GradientTape() as tape:
         conv_outputs, predictions = grad_model(
